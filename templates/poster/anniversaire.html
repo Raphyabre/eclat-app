@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Éclat — Affiche Anniversaire Premium</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{{GOOGLE_FONTS_URL}}}" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    /* ─── Palette ─────────────────────────────────── */
+    --color-primary:   {{{PRIMARY}}};
+    --color-secondary: {{{SECONDARY}}};
+    --color-accent:    {{{ACCENT}}};
+    --color-text:      {{{TEXT_COLOR}}};
+
+    /* ─── Typographies ────────────────────────────── */
+    --font-display: {{{TITLE_FONT}}};
+    --font-body:    {{{BODY_FONT}}};
+
+    /* ─── Dimensions ──────────────────────────────── */
+    --poster-width:  {{POSTER_WIDTH}}px;
+    --poster-height: {{POSTER_HEIGHT}}px;
+
+    /* ─── Échelle typo (surchargeables via Handlebars) */
+    --sz-eyebrow:  {{#if EYEBROW_SIZE}}{{EYEBROW_SIZE}}px{{else}}32px{{/if}};
+    --sz-name:     {{#if NAME_SIZE}}{{NAME_SIZE}}px{{else}}196px{{/if}};
+    --sz-age:      {{#if AGE_SIZE}}{{AGE_SIZE}}px{{else}}118px{{/if}};
+    --sz-age-unit: 34px;
+    --sz-date:     {{#if DATE_SIZE}}{{DATE_SIZE}}px{{else}}58px{{/if}};
+    --sz-location: {{#if LOCATION_SIZE}}{{LOCATION_SIZE}}px{{else}}28px{{/if}};
+    --sz-message:  {{#if MESSAGE_SIZE}}{{MESSAGE_SIZE}}px{{else}}44px{{/if}};
+
+    /* ─── Layout ──────────────────────────────────── */
+    --frame-inset:    {{#if FRAME_INSET}}{{FRAME_INSET}}px{{else}}72px{{/if}};
+    --max-text-width: {{#if MAX_TEXT_WIDTH}}{{MAX_TEXT_WIDTH}}px{{else}}1680px{{/if}};
+
+    /* ─── Overlay opacités ────────────────────────── */
+    --ov-top:    {{#if OVERLAY_TOP}}{{OVERLAY_TOP}}{{else}}0.22{{/if}};
+    --ov-mid:    {{#if OVERLAY_MIDDLE}}{{OVERLAY_MIDDLE}}{{else}}0.08{{/if}};
+    --ov-bottom: {{#if OVERLAY_BOTTOM}}{{OVERLAY_BOTTOM}}{{else}}0.38{{/if}};
+
+    /* ─── Ombres ──────────────────────────────────── */
+    --shadow-lg: 0 12px 56px rgba(0,0,0,0.36);
+    --shadow-md: 0 5px 24px rgba(0,0,0,0.20);
+    --shadow-sm: 0 3px 12px rgba(0,0,0,0.14);
+  }
+
+  /* ────────────────────────────────────────────────
+     BASE
+  ──────────────────────────────────────────────── */
+  html, body {
+    width: var(--poster-width);
+    height: var(--poster-height);
+    overflow: hidden;
+    background: var(--color-secondary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body { font-family: var(--font-body, 'EB Garamond'), serif; }
+
+  /* ────────────────────────────────────────────────
+     POSTER SHELL
+  ──────────────────────────────────────────────── */
+  .poster {
+    position: relative;
+    width: var(--poster-width);
+    height: var(--poster-height);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--color-secondary);
+  }
+
+  /* ────────────────────────────────────────────────
+     COUCHES VISUELLES
+  ──────────────────────────────────────────────── */
+  .bg-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    transform: scale(1.02);
+    filter: saturate(1.06) contrast(1.03);
+  }
+
+  /* Overlay cinématique en 3 zones */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%,
+        rgba(0,0,0,0.04) 0%,
+        rgba(0,0,0,0.16) 60%,
+        rgba(0,0,0,0.22) 100%
+      ),
+      linear-gradient(
+        to bottom,
+        rgba(0,0,0,var(--ov-top))    0%,
+        rgba(0,0,0,var(--ov-mid))   30%,
+        rgba(0,0,0,var(--ov-mid))   70%,
+        rgba(0,0,0,var(--ov-bottom)) 100%
+      );
+  }
+
+  /* Grain — richesse print, remplace mix-blend-mode */
+  .grain {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px;
+  }
+
+  /* Lumière centrale douce — pas de blend-mode → safe print */
+  .lumiere {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 50% 36% at 50% 46%,
+        rgba(255,255,255,0.09) 0%,
+        transparent 100%
+      );
+  }
+
+  /* ────────────────────────────────────────────────
+     CADRE LUXE — double filet + coins
+  ──────────────────────────────────────────────── */
+  .frame {
+    position: absolute;
+    inset: var(--frame-inset);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Filet extérieur */
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid rgba(255,255,255,0.38);
+  }
+
+  /* Filet intérieur fin */
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 0.75px solid rgba(255,255,255,0.16);
+  }
+
+  /* Coins découpés en CSS clip-path */
+  .corner {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .corner::before,
+  .corner::after {
+    content: "";
+    position: absolute;
+    background: var(--color-accent);
+    opacity: 0.82;
+  }
+
+  .corner::before { width: 100%; height: 1.5px; top: 0; left: 0; }
+  .corner::after  { width: 1.5px; height: 100%; top: 0; left: 0; }
+
+  .corner-tl { top: var(--frame-inset); left: var(--frame-inset); }
+  .corner-tr { top: var(--frame-inset); right: var(--frame-inset);
+    transform: scaleX(-1); }
+  .corner-bl { bottom: var(--frame-inset); left: var(--frame-inset);
+    transform: scaleY(-1); }
+  .corner-br { bottom: var(--frame-inset); right: var(--frame-inset);
+    transform: scale(-1); }
+
+  /* ────────────────────────────────────────────────
+     ZONE DE SÉCURITÉ PRINT
+  ──────────────────────────────────────────────── */
+  .safe-zone {
+    position: absolute;
+    inset: 40px; /* ~3.5mm à 300dpi */
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 60px;
+  }
+
+  /* ────────────────────────────────────────────────
+     CONTENU
+  ──────────────────────────────────────────────── */
+  .content {
+    width: 100%;
+    max-width: var(--max-text-width);
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--color-text);
+  }
+
+  /* ── Eyebrow ────────────────────────────── */
+  .eyebrow {
+    font-family: var(--font-body, 'Josefin Sans'), sans-serif;
+    font-size: var(--sz-eyebrow);
+    font-weight: 100;
+    letter-spacing: 18px;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text) 78%, white 22%);
+    text-shadow: var(--shadow-sm);
+    margin-bottom: 40px;
+    line-height: 1;
+  }
+
+  /* ── Ornement SVG ───────────────────────── */
+  .ornament-svg {
+    width: min(460px, 52%);
+    margin: 0 auto 38px;
+    opacity: 0.92;
+  }
+
+  /* ── Nom principal ──────────────────────── */
+  .name {
+    width: 100%;
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(88px, 13vw, var(--sz-name));
+    font-weight: 400;
+    line-height: 0.93;
+    letter-spacing: -1px;
+    color: var(--color-text);
+    text-shadow: var(--shadow-lg);
+    word-break: break-word;
+    hyphens: auto;
+  }
+
+  /* ── Badge âge ──────────────────────────── */
+  .age-badge {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+    margin: 32px auto 0;
+    padding: 22px 52px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(6px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.14),
+      inset 0 0 0 1px rgba(255,255,255,0.06),
+      0 12px 36px rgba(0,0,0,0.14);
+  }
+
+  .age-number {
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(72px, 9vw, var(--sz-age));
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-accent);
+    text-shadow: 0 6px 28px color-mix(in srgb, var(--color-accent) 50%, transparent 50%);
+  }
+
+  .age-unit {
+    font-family: var(--font-body, 'Josefin Sans'), sans-serif;
+    font-size: var(--sz-age-unit);
+    font-weight: 200;
+    letter-spacing: 7px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.82);
+    padding-bottom: 6px;
+  }
+
+  /* ── Subtitle libre (ex: & Marie) ───────── */
+  .subtitle {
+    margin-top: 22px;
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: 44px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.3;
+    color: color-mix(in srgb, var(--color-text) 80%, white 20%);
+    text-shadow: var(--shadow-sm);
+  }
+
+  /* ── Séparateur accentué ────────────────── */
+  .divider-accent {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    margin: 46px auto 40px;
+    width: min(560px, 56%);
+  }
+
+  .divider-accent::before,
+  .divider-accent::after {
+    content: "";
+    flex: 1;
+    height: 0.75px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--color-accent) 76%, white 24%),
+      transparent
+    );
+  }
+
+  .divider-gem {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 60%, white 40%);
+  }
+
+  /* ── Date ───────────────────────────────── */
+  .date {
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(38px, 4.5vw, var(--sz-date));
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.2;
+    letter-spacing: 3px;
+    color: color-mix(in srgb, var(--color-text) 94%, white 6%);
+    text-shadow: var(--shadow-sm);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Lieu ───────────────────────────────── */
+  .location {
+    margin-top: 18px;
+    font-family: var(--font-body, 'Josefin Sans'), sans-serif;
+    font-size: clamp(20px, 2vw, var(--sz-location));
+    font-weight: 100;
+    line-height: 1.25;
+    letter-spacing: 10px;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text) 72%, white 28%);
+    text-shadow: var(--shadow-sm);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Filet mince avant message ──────────── */
+  .divider-thin {
+    width: min(100px, 14%);
+    height: 0.75px;
+    margin: 36px auto 28px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255,255,255,0.70),
+      transparent
+    );
+  }
+
+  /* ── Message ────────────────────────────── */
+  .message {
+    max-width: min(1480px, 100%);
+    margin: 0 auto;
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(30px, 3vw, var(--sz-message));
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--color-text) 77%, white 23%);
+    text-shadow: var(--shadow-sm);
+    overflow-wrap: anywhere;
+  }
+
+  /* ────────────────────────────────────────────────
+     FILIGRANE
+  ──────────────────────────────────────────────── */
+  .watermark {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .watermark span {
+    font-family: var(--font-body, 'Josefin Sans'), sans-serif;
+    font-size: 96px;
+    font-weight: 100;
+    letter-spacing: 28px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.13);
+    transform: rotate(-32deg);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* ────────────────────────────────────────────────
+     MODIFICATEURS (longues chaînes, variantes)
+  ──────────────────────────────────────────────── */
+  .poster.long-name     { --sz-name: 165px; --sz-date: 52px; }
+  .poster.very-long-name{ --sz-name: 138px; --sz-eyebrow: 28px; --sz-date: 46px; --sz-message: 38px; }
+  .poster.high-contrast .overlay {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,0,0,0.10), rgba(0,0,0,0.28) 100%),
+      linear-gradient(to bottom, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.14) 36%, rgba(0,0,0,0.14) 64%, rgba(0,0,0,0.48) 100%);
+  }
+  .poster.no-age   .age-badge  { display: none !important; }
+  .poster.no-msg   .divider-thin,
+  .poster.no-msg   .message    { display: none !important; }
+  .poster.no-sub   .subtitle   { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="poster {{POSTER_CLASS}}">
+
+  <img class="bg-image" src="{{{BACKGROUND_URL}}}" alt="" />
+
+  <div class="overlay"></div>
+  <div class="grain"></div>
+  <div class="lumiere"></div>
+
+  <div class="frame"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="safe-zone">
+    <div class="content">
+
+      <div class="eyebrow">
+        {{#if TOP_LABEL}}{{TOP_LABEL}}{{else}}Anniversaire de{{/if}}
+      </div>
+
+      <svg class="ornament-svg" viewBox="0 0 460 28" fill="none"
+           xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg-l" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stop-color="white" stop-opacity="0"/>
+            <stop offset="50%"  stop-color="var(--color-accent)" stop-opacity="0.90"/>
+            <stop offset="100%" stop-color="white" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="lg-r" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stop-color="white" stop-opacity="0"/>
+            <stop offset="50%"  stop-color="var(--color-accent)" stop-opacity="0.90"/>
+            <stop offset="100%" stop-color="white" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="0"   y1="14" x2="196" y2="14" stroke="url(#lg-l)" stroke-width="0.8"/>
+        <line x1="264" y1="14" x2="460" y2="14" stroke="url(#lg-r)" stroke-width="0.8"/>
+        <circle cx="230" cy="14" r="7"   fill="none" stroke="var(--color-accent)" stroke-width="0.9" opacity="0.7"/>
+        <circle cx="230" cy="14" r="3.5" fill="var(--color-accent)" opacity="0.95"/>
+        <rect x="208" y="10.5" width="7" height="7" fill="none"
+              stroke="var(--color-accent)" stroke-width="0.9" opacity="0.55"
+              transform="rotate(45 211.5 14)"/>
+        <rect x="245" y="10.5" width="7" height="7" fill="none"
+              stroke="var(--color-accent)" stroke-width="0.9" opacity="0.55"
+              transform="rotate(45 248.5 14)"/>
+      </svg>
+
+      <div class="name">{{PRENOM_ENFANT}}</div>
+
+      {{#if AGE}}
+        <div class="age-badge">
+          <span class="age-number">{{AGE}}</span>
+          <span class="age-unit">ans</span>
+        </div>
+      {{/if}}
+
+      {{#if AMPERSAND}}
+        <div class="subtitle">{{AMPERSAND}}</div>
+      {{/if}}
+
+      <div class="divider-accent">
+        <div class="divider-gem"></div>
+      </div>
+
+      <div class="date">{{DATE}}</div>
+      <div class="location">{{LIEU}}</div>
+
+      {{#if MESSAGE}}
+        <div class="divider-thin"></div>
+        <div class="message">&#171;&nbsp;{{MESSAGE}}&nbsp;&#187;</div>
+      {{/if}}
+
+    </div>
+  </div>
+
+  {{#if WATERMARK}}
+    <div class="watermark"><span>Aperçu — Éclat</span></div>
+  {{/if}}
+
+</div>
+
+</body>
+</html>

@@ -1,26 +1,415 @@
-@import "tailwindcss";
+/* app/globals.css
+ *
+ * Fondations CSS d'Éclat — reset, tokens, utilitaires globaux.
+ * Aucun style de composant ici — uniquement les bases partagées.
+ *
+ * Convention : les variables CSS suivent la nomenclature --eclat-* pour éviter
+ * tout conflit avec des librairies tierces.
+ */
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ─── Layers — Cascade explicite ───────────────────────────────────────────── */
+@layer reset, tokens, base, utilities;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ─── Reset ──────────────────────────────────────────────────────────────────── */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    margin:     0;
+    padding:    0;
+    box-sizing: border-box;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font:   inherit;
+    color:  inherit;
+    border: none;
+    background-color: transparent;
+    
+    /* FIX: Supprime le style natif intrusif d'iOS (ombres internes, opacité) */
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+
+  img,
+  svg,
+  video {
+    display:   block;
+    max-width: 100%;
+  }
+
+  ul[role="list"],
+  ol[role="list"] {
+    list-style: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Tokens de design ───────────────────────────────────────────────────────── */
+
+@layer tokens {
+  :root {
+    color-scheme: dark light;
+
+    /* ── Couleurs ── */
+    --eclat-ink:           #0F0D0A;
+    --eclat-ink-mid:       #1C1915;
+    --eclat-ink-high:      #2A2620;
+    --eclat-gold:          #C9A96E;
+    --eclat-gold-light:    #DFC18E;
+    --eclat-gold-dim:      oklch(68% 0.08 75 / 0.18);
+    --eclat-gold-glow:     oklch(68% 0.08 75 / 0.12);
+    --eclat-cream:         #F5EDD9;
+    --eclat-cream-muted:   oklch(93% 0.03 85 / 0.55);
+    --eclat-cream-dim:     oklch(93% 0.03 85 / 0.25);
+    --eclat-cream-ghost:   oklch(93% 0.03 85 / 0.08);
+    --eclat-error:         #E05A5A;
+    --eclat-error-bg:      oklch(55% 0.16 25 / 0.10);
+    --eclat-error-border:  oklch(55% 0.16 25 / 0.30);
+    --eclat-success:       #5A9E7A;
+
+    /* ── Typographie ── */
+    --eclat-font-display:  var(--font-bodoni),   'Georgia', serif;
+    --eclat-font-garamond: var(--font-garamond),  'Georgia', serif;
+    --eclat-font-cinzel:   var(--font-cinzel),    'Georgia', serif;
+    --eclat-font-body:     var(--font-josefin),   'Helvetica Neue', sans-serif;
+
+    /* ── Échelle typographique Fluide (clamp) ── */
+    --eclat-text-xs:   0.625rem;   /* 10px */
+    --eclat-text-sm:   0.75rem;    /* 12px */
+    --eclat-text-base: 0.875rem;   /* 14px */
+    --eclat-text-md:   1rem;       /* 16px */
+    --eclat-text-lg:   1.125rem;   /* 18px */
+    --eclat-text-xl:   clamp(1.25rem, 2vw + 1rem, 1.5rem);      /* 20-24px */
+    --eclat-text-2xl:  clamp(1.5rem, 3vw + 1rem, 2rem);         /* 24-32px */
+    --eclat-text-3xl:  clamp(2rem, 4vw + 1rem, 2.5rem);         /* 32-40px */
+    --eclat-text-hero: clamp(3.5rem, 7vw, 6.25rem);             /* 56-100px */
+
+    /* ── Letter-spacing ── */
+    --eclat-tracking-tight:  0.02em;
+    --eclat-tracking-normal: 0.06em;
+    --eclat-tracking-wide:   0.12em;
+    --eclat-tracking-wider:  0.18em;
+    --eclat-tracking-widest: 0.28em;
+
+    /* ── Espacement (base 4px) ── */
+    --eclat-space-1:  0.25rem;
+    --eclat-space-2:  0.5rem;
+    --eclat-space-3:  0.75rem;
+    --eclat-space-4:  1rem;
+    --eclat-space-5:  1.25rem;
+    --eclat-space-6:  1.5rem;
+    --eclat-space-8:  2rem;
+    --eclat-space-10: 2.5rem;
+    --eclat-space-12: 3rem;
+    --eclat-space-16: 4rem;
+    --eclat-space-20: 5rem;
+    --eclat-space-24: 6rem;
+
+    /* ── Border radius ── */
+    --eclat-radius-sm:   2px;
+    --eclat-radius-md:   4px;
+    --eclat-radius-lg:   8px;
+    --eclat-radius-xl:   12px;
+    --eclat-radius-pill: 100px;
+
+    /* ── Transitions ── */
+    --eclat-ease:            cubic-bezier(0.4, 0, 0.2, 1);
+    --eclat-ease-out:        cubic-bezier(0, 0, 0.2, 1);
+    --eclat-ease-spring:     cubic-bezier(0.34, 1.56, 0.64, 1);
+    --eclat-duration-fast:   150ms;
+    --eclat-duration-base:   220ms;
+    --eclat-duration-slow:   400ms;
+    --eclat-duration-reveal: 700ms;
+
+    /* ── Ombres ── */
+    --eclat-shadow-sm:   0 2px 8px  oklch(0% 0 0 / 0.30);
+    --eclat-shadow-md:   0 8px 24px oklch(0% 0 0 / 0.40);
+    --eclat-shadow-lg:   0 24px 64px oklch(0% 0 0 / 0.50);
+    --eclat-shadow-gold: 0 12px 40px oklch(68% 0.08 75 / 0.28);
+
+    /* ── Layout ── */
+    --eclat-content-max:   1280px;
+    --eclat-header-height: 73px;
+  }
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    overflow-x: clip;
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing:  antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering:          optimizeLegibility;
+    
+    /* FIX: Empêche Safari de redimensionner le texte lors de la rotation de l'appareil */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    font-size: 100%;
+    
+    scroll-padding-top: var(--eclat-header-height);
+  }
+
+  body {
+    min-height:       100dvh;
+    background-color: var(--eclat-ink);
+    color:            var(--eclat-cream);
+    font-family:      var(--eclat-font-body);
+    font-weight:      300;
+    line-height:      1.5;
+
+    font-variant-ligatures: common-ligatures;
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+    font-variant-ligatures: common-ligatures discretionary-ligatures contextual;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--eclat-gold-light);
+    color:            var(--eclat-ink);
+  }
+
+  button, a, [role="button"], [tabindex="0"] {
+    cursor: pointer;
+    /* FIX: Supprime le délai de 300ms au tap sur mobile. Clic instantané. */
+    touch-action: manipulation;
+  }
+
+  a {
+    color:           inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline:        2px solid var(--eclat-gold);
+    outline-offset: 3px;
+    border-radius:  var(--eclat-radius-sm);
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--eclat-ink-mid) inset;
+    -webkit-text-fill-color: var(--eclat-cream);
+    caret-color: var(--eclat-gold);
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* FIX: Accessibilité Boss Level (Mode Contraste Élevé Windows) */
+  @media (forced-colors: active) {
+    button, a[href], input, select, textarea {
+      /* Force le navigateur à dessiner une bordure avec la couleur système "CanvasText" */
+      border: 1px solid transparent;
+    }
+  }
+}
+
+/* ─── Utilitaires ────────────────────────────────────────────────────────────── */
+
+@layer utilities {
+
+  .skip-link {
+    position:       absolute;
+    top:            var(--eclat-space-4);
+    left:           var(--eclat-space-4);
+    z-index:        9999;
+    padding:        var(--eclat-space-3) var(--eclat-space-6);
+    background:     var(--eclat-gold);
+    color:          var(--eclat-ink);
+    font-family:    var(--eclat-font-body);
+    font-size:      var(--eclat-text-sm);
+    font-weight:    400;
+    letter-spacing: var(--eclat-tracking-wide);
+    text-transform: uppercase;
+    border-radius:  var(--eclat-radius-md);
+    transform:  translateY(calc(-100% - 16px));
+    transition: transform var(--eclat-duration-fast) var(--eclat-ease);
+  }
+
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  .eclat-noise::after {
+    content:        '';
+    position:       fixed;
+    inset:          0;
+    z-index:        0;
+    pointer-events: none;
+    opacity:        0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    transform: translateZ(0);
+    isolation: isolate;
+  }
+
+  .eclat-divider {
+    width:      100%;
+    height:     1px;
+    background: var(--eclat-gold-dim);
+    border:     none;
+  }
+
+  .eclat-eyebrow {
+    font-family:    var(--eclat-font-body);
+    font-size:      var(--eclat-text-xs);
+    font-weight:    300;
+    letter-spacing: var(--eclat-tracking-widest);
+    text-transform: uppercase;
+    color:          var(--eclat-gold);
+  }
+
+  .sr-only {
+    position:    absolute;
+    width:       1px;
+    height:      1px;
+    padding:     0;
+    margin:      -1px;
+    overflow:    hidden;
+    clip-path:   inset(50%);
+    white-space: nowrap;
+    border:      0;
+  }
+
+  .eclat-spinner {
+    display:          inline-block;
+    width:            1em;
+    height:           1em;
+    border:           2px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-top-color: currentColor;
+    border-radius:    50%;
+    flex-shrink:      0;
+    animation:        eclat-spin 0.7s linear infinite;
+    will-change:      transform; 
+  }
+
+  .eclat-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--eclat-ink-mid)  25%,
+      var(--eclat-ink-high) 50%,
+      var(--eclat-ink-mid)  75%
+    );
+    background-size: 200% auto;
+    animation:       eclat-shimmer 1.8s linear infinite;
+    border-radius:   var(--eclat-radius-md);
+  }
+}
+
+/* ─── Animations globales ────────────────────────────────────────────────────── */
+
+@keyframes eclat-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes eclat-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes eclat-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes eclat-pulse-gold {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.55; }
+}
+
+@keyframes eclat-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+/* ─── Scrollbar stylée ───────────────────────────────────────────────────────── */
+
+@supports (scrollbar-color: auto) {
+  * {
+    scrollbar-color: var(--eclat-ink-high) var(--eclat-ink);
+    scrollbar-width: thin;
+  }
+}
+
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--eclat-ink); }
+::-webkit-scrollbar-thumb {
+  background:    var(--eclat-ink-high);
+  border-radius: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--eclat-gold-dim);
+  }
+}
+
+/* ─── Accessibilité — mouvement réduit ───────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1      !important;
+    transition-duration:       0.01ms !important;
+    scroll-behavior:           auto   !important;
+  }
+
+  .eclat-spinner {
+    animation: none;
+    border-top-color: color-mix(in srgb, currentColor 60%, transparent);
+  }
+}
+
+/* ─── Impression ─────────────────────────────────────────────────────────────── */
+
+@media print {
+  @page {
+    margin: 2cm;
+  }
+
+  body {
+    background-color: white !important;
+    color:            black !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust:         exact;
+  }
+
+  .eclat-noise::before,
+  .eclat-noise::after,
+  .eclat-spinner,
+  .eclat-skeleton {
+    display: none !important;
+  }
+
+  a[href]::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.75em;
+    color: #666;
+  }
+
+  h1, h2, h3 { break-after: avoid; }
+  p { orphans: 3; widows:  3; }
 }

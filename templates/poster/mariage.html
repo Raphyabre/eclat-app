@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Éclat — Affiche Mariage Premium</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{{GOOGLE_FONTS_URL}}}" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    /* ─── Palette ─────────────────────────────────── */
+    --color-primary:   {{{PRIMARY}}};
+    --color-secondary: {{{SECONDARY}}};
+    --color-accent:    {{{ACCENT}}};
+    --color-text:      {{{TEXT_COLOR}}};
+
+    /* ─── Typographies ────────────────────────────── */
+    --font-display: {{{TITLE_FONT}}};
+    --font-body:    {{{BODY_FONT}}};
+
+    /* ─── Dimensions Print ────────────────────────── */
+    --poster-width:  {{POSTER_WIDTH}}px;
+    --poster-height: {{POSTER_HEIGHT}}px;
+
+    /* ─── Échelle typo fluide ─────────────────────── */
+    --sz-eyebrow:    {{#if EYEBROW_SIZE}}{{EYEBROW_SIZE}}px{{else}}30px{{/if}};
+    --sz-name:       {{#if NAME_SIZE}}{{NAME_SIZE}}px{{else}}198px{{/if}};
+    --sz-ampersand:  {{#if AMPERSAND_SIZE}}{{AMPERSAND_SIZE}}px{{else}}230px{{/if}};
+    --sz-date:       {{#if DATE_SIZE}}{{DATE_SIZE}}px{{else}}60px{{/if}};
+    --sz-location:   {{#if LOCATION_SIZE}}{{LOCATION_SIZE}}px{{else}}28px{{/if}};
+    --sz-message:    {{#if MESSAGE_SIZE}}{{MESSAGE_SIZE}}px{{else}}42px{{/if}};
+
+    /* ─── Cadre & mise en page ────────────────────── */
+    --frame-inset:    {{#if FRAME_INSET}}{{FRAME_INSET}}px{{else}}80px{{/if}};
+    --max-text-width: {{#if MAX_TEXT_WIDTH}}{{MAX_TEXT_WIDTH}}px{{else}}1640px{{/if}};
+
+    /* ─── Overlay opacités ────────────────────────── */
+    --ov-top:    {{#if OVERLAY_TOP}}{{OVERLAY_TOP}}{{else}}0.18{{/if}};
+    --ov-mid:    {{#if OVERLAY_MIDDLE}}{{OVERLAY_MIDDLE}}{{else}}0.04{{/if}};
+    --ov-bottom: {{#if OVERLAY_BOTTOM}}{{OVERLAY_BOTTOM}}{{else}}0.36{{/if}};
+
+    /* ─── Ombres ──────────────────────────────────── */
+    --shadow-xl: 0 16px 64px rgba(0,0,0,0.34);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.26);
+    --shadow-md: 0 5px 22px rgba(0,0,0,0.18);
+    --shadow-sm: 0 3px 12px rgba(0,0,0,0.13);
+  }
+
+  /* ────────────────────────────────────────────────
+     BASE — Print-safe
+  ──────────────────────────────────────────────── */
+  html, body {
+    width: var(--poster-width);
+    height: var(--poster-height);
+    overflow: hidden;
+    background: var(--color-secondary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body { font-family: var(--font-body, 'EB Garamond'), serif; }
+
+  .poster {
+    position: relative;
+    width: var(--poster-width);
+    height: var(--poster-height);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--color-secondary);
+  }
+
+  /* ────────────────────────────────────────────────
+     COUCHES VISUELLES
+  ──────────────────────────────────────────────── */
+  .bg-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    transform: scale(1.02);
+    filter: saturate(1.04) contrast(1.02);
+  }
+
+  /* Overlay romantique — doux en centre, profond en bas */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse 78% 62% at 50% 42%,
+        rgba(0,0,0,0.02) 0%,
+        rgba(0,0,0,0.12) 55%,
+        rgba(0,0,0,0.20) 100%
+      ),
+      linear-gradient(
+        to bottom,
+        rgba(0,0,0,var(--ov-top))    0%,
+        rgba(0,0,0,var(--ov-mid))   30%,
+        rgba(0,0,0,var(--ov-mid))   70%,
+        rgba(0,0,0,var(--ov-bottom)) 100%
+      );
+  }
+
+  /* Grain pré-presse — profondeur print sans blend-mode */
+  .grain {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.048;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px;
+  }
+
+  /* Lumière centrale douce — chaude, romantique */
+  .lumiere {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 48% 34% at 50% 44%,
+      rgba(255,246,235,0.08) 0%,
+      transparent 100%
+    );
+  }
+
+  /* ────────────────────────────────────────────────
+     CADRE LUXE — double filet + médaillons SVG aux coins
+  ──────────────────────────────────────────────── */
+  .frame {
+    position: absolute;
+    inset: var(--frame-inset);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Filet extérieur */
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid rgba(255,255,255,0.40);
+  }
+
+  /* Filet intérieur fin */
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border: 0.75px solid rgba(255,255,255,0.18);
+  }
+
+  /* Médaillons de coins — SVG absolu sur le poster */
+  .corners-svg {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* ────────────────────────────────────────────────
+     ZONE PRINT-SAFE
+  ──────────────────────────────────────────────── */
+  .safe-zone {
+    position: absolute;
+    inset: 40px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 160px 80px;
+  }
+
+  /* ────────────────────────────────────────────────
+     CONTENU
+  ──────────────────────────────────────────────── */
+  .content {
+    width: 100%;
+    max-width: var(--max-text-width);
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--color-text);
+  }
+
+  /* ── Eyebrow ────────────────────────────── */
+  .eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: var(--sz-eyebrow);
+    font-weight: 400;
+    letter-spacing: 18px;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text) 78%, white 22%);
+    text-shadow: var(--shadow-sm);
+    margin-bottom: 44px;
+    line-height: 1;
+  }
+
+  /* ── Ornement sommital SVG ──────────────── */
+  .ornament-top {
+    width: min(420px, 50%);
+    margin: 0 auto 36px;
+    opacity: 0.92;
+  }
+
+  /* ── Bloc noms + esperluette ────────────── */
+  .names {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .name {
+    width: 100%;
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(84px, 13vw, var(--sz-name));
+    font-weight: 400;
+    line-height: 1.0;
+    letter-spacing: 4px;
+    color: var(--color-text);
+    text-shadow: var(--shadow-xl);
+    word-break: break-word;
+    hyphens: auto;
+  }
+
+  /* Esperluette — pièce maîtresse éditoriale */
+  .ampersand {
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(140px, 18vw, var(--sz-ampersand));
+    font-weight: 400;
+    font-style: italic;
+    line-height: 0.80;
+    color: var(--color-accent);
+    text-shadow:
+      var(--shadow-lg),
+      0 0 80px color-mix(in srgb, var(--color-accent) 40%, transparent 60%);
+    margin: 2px 0;
+    user-select: none;
+  }
+
+  /* ── Séparateur accentué ────────────────── */
+  .divider-accent {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 48px auto 44px;
+    width: min(580px, 58%);
+  }
+
+  .divider-accent::before,
+  .divider-accent::after {
+    content: "";
+    flex: 1;
+    height: 0.75px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--color-accent) 80%, white 20%),
+      transparent
+    );
+  }
+
+  /* Alliances SVG centrales */
+  .divider-rings {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* ── Date ───────────────────────────────── */
+  .date {
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(38px, 4.4vw, var(--sz-date));
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.2;
+    letter-spacing: 3px;
+    color: color-mix(in srgb, var(--color-text) 93%, white 7%);
+    text-shadow: var(--shadow-md);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Lieu ───────────────────────────────── */
+  .location {
+    margin-top: 20px;
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: clamp(18px, 1.9vw, var(--sz-location));
+    font-weight: 100;
+    line-height: 1.25;
+    letter-spacing: 11px;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text) 72%, white 28%);
+    text-shadow: var(--shadow-sm);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Message ────────────────────────────── */
+  .divider-thin {
+    width: min(80px, 12%);
+    height: 0.75px;
+    margin: 36px auto 28px;
+    background: linear-gradient(
+      to right, transparent,
+      rgba(255,255,255,0.68), transparent
+    );
+  }
+
+  .message {
+    max-width: min(1480px, 100%);
+    margin: 0 auto;
+    font-family: var(--font-display, 'Bodoni Moda'), serif;
+    font-size: clamp(28px, 2.8vw, var(--sz-message));
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.52;
+    color: color-mix(in srgb, var(--color-text) 78%, white 22%);
+    text-shadow: var(--shadow-sm);
+    overflow-wrap: anywhere;
+  }
+
+  /* ────────────────────────────────────────────────
+     FILIGRANE
+  ──────────────────────────────────────────────── */
+  .watermark {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .watermark span {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 96px;
+    font-weight: 100;
+    letter-spacing: 28px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.12);
+    transform: rotate(-32deg);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* ────────────────────────────────────────────────
+     MODIFICATEURS
+  ──────────────────────────────────────────────── */
+  .poster.long-names      { --sz-name: 168px; --sz-ampersand: 196px; --sz-date: 52px; }
+  .poster.very-long-names { --sz-name: 138px; --sz-ampersand: 170px; --sz-eyebrow: 26px; --sz-date: 44px; --sz-message: 36px; }
+  .poster.high-contrast .overlay {
+    background:
+      radial-gradient(ellipse 78% 62% at 50% 42%, rgba(0,0,0,0.08), rgba(0,0,0,0.28) 100%),
+      linear-gradient(to bottom, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.12) 32%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0.48) 100%);
+  }
+  .poster.no-msg .divider-thin,
+  .poster.no-msg .message { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="poster {{POSTER_CLASS}}">
+
+  <!-- ① Photo de fond -->
+  <img class="bg-image" src="{{{BACKGROUND_URL}}}" alt="" />
+
+  <!-- ② Atmosphère -->
+  <div class="overlay"></div>
+  <div class="grain"></div>
+  <div class="lumiere"></div>
+
+  <!-- ③ Cadre double filet -->
+  <div class="frame"></div>
+
+  <!-- ④ Médaillons SVG aux quatre coins -->
+  <svg class="corners-svg"
+       viewBox="0 0 {{POSTER_WIDTH}} {{POSTER_HEIGHT}}"
+       xmlns="http://www.w3.org/2000/svg"
+       preserveAspectRatio="xMidYMid meet"
+       aria-hidden="true">
+    <defs>
+      <linearGradient id="med-tl" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%"  stop-color="white" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="white" stop-opacity="0.20"/>
+      </linearGradient>
+      <linearGradient id="med-br" x1="1" y1="1" x2="0" y2="0">
+        <stop offset="0%"  stop-color="white" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="white" stop-opacity="0.20"/>
+      </linearGradient>
+    </defs>
+
+    <!--
+      Médaillons de coins — même inset que .frame (--frame-inset = 80px)
+      Chaque médaillon : arc de cercle + tirets + losange axial
+    -->
+
+    <!-- COIN HAUT-GAUCHE -->
+    <g transform="translate(80, 80)">
+      <!-- Arc quart de cercle extérieur -->
+      <path d="M 0,52 Q 0,0 52,0" fill="none" stroke="var(--color-accent)" stroke-width="1" opacity="0.75"/>
+      <!-- Arc quart intérieur -->
+      <path d="M 0,34 Q 0,16 16,0" fill="none" stroke="var(--color-accent)" stroke-width="0.6" opacity="0.40"/>
+      <!-- Tirets d'angle -->
+      <line x1="0" y1="0" x2="18" y2="0" stroke="url(#med-tl)" stroke-width="1.5"/>
+      <line x1="0" y1="0" x2="0" y2="18" stroke="url(#med-tl)" stroke-width="1.5"/>
+      <!-- Losange à la pointe -->
+      <rect x="-5" y="-5" width="10" height="10" rx="0"
+            fill="var(--color-accent)" opacity="0.85"
+            transform="rotate(45 0 0)"/>
+    </g>
+
+    <!-- COIN HAUT-DROIT -->
+    <g transform="translate({{POSTER_WIDTH_MINUS_80}}, 80) scale(-1, 1)">
+      <path d="M 0,52 Q 0,0 52,0" fill="none" stroke="var(--color-accent)" stroke-width="1" opacity="0.75"/>
+      <path d="M 0,34 Q 0,16 16,0" fill="none" stroke="var(--color-accent)" stroke-width="0.6" opacity="0.40"/>
+      <line x1="0" y1="0" x2="18" y2="0" stroke="url(#med-tl)" stroke-width="1.5"/>
+      <line x1="0" y1="0" x2="0" y2="18" stroke="url(#med-tl)" stroke-width="1.5"/>
+      <rect x="-5" y="-5" width="10" height="10" rx="0"
+            fill="var(--color-accent)" opacity="0.85"
+            transform="rotate(45 0 0)"/>
+    </g>
+
+    <!-- COIN BAS-GAUCHE -->
+    <g transform="translate(80, {{POSTER_HEIGHT_MINUS_80}}) scale(1, -1)">
+      <path d="M 0,52 Q 0,0 52,0" fill="none" stroke="var(--color-accent)" stroke-width="1" opacity="0.75"/>
+      <path d="M 0,34 Q 0,16 16,0" fill="none" stroke="var(--color-accent)" stroke-width="0.6" opacity="0.40"/>
+      <line x1="0" y1="0" x2="18" y2="0" stroke="url(#med-br)" stroke-width="1.5"/>
+      <line x1="0" y1="0" x2="0" y2="18" stroke="url(#med-br)" stroke-width="1.5"/>
+      <rect x="-5" y="-5" width="10" height="10" rx="0"
+            fill="var(--color-accent)" opacity="0.85"
+            transform="rotate(45 0 0)"/>
+    </g>
+
+    <!-- COIN BAS-DROIT -->
+    <g transform="translate({{POSTER_WIDTH_MINUS_80}}, {{POSTER_HEIGHT_MINUS_80}}) scale(-1, -1)">
+      <path d="M 0,52 Q 0,0 52,0" fill="none" stroke="var(--color-accent)" stroke-width="1" opacity="0.75"/>
+      <path d="M 0,34 Q 0,16 16,0" fill="none" stroke="var(--color-accent)" stroke-width="0.6" opacity="0.40"/>
+      <line x1="0" y1="0" x2="18" y2="0" stroke="url(#med-br)" stroke-width="1.5"/>
+      <line x1="0" y1="0" x2="0" y2="18" stroke="url(#med-br)" stroke-width="1.5"/>
+      <rect x="-5" y="-5" width="10" height="10" rx="0"
+            fill="var(--color-accent)" opacity="0.85"
+            transform="rotate(45 0 0)"/>
+    </g>
+  </svg>
+
+  <!-- ⑤ Contenu print-safe -->
+  <div class="safe-zone">
+    <div class="content">
+
+      <!-- Eyebrow en Cinzel -->
+      <div class="eyebrow">
+        {{#if TOP_LABEL}}{{TOP_LABEL}}{{else}}Mariage de{{/if}}
+      </div>
+
+      <!-- Ornement sommital — filets + entrelacs d'alliances -->
+      <svg class="ornament-top" viewBox="0 0 420 32"
+           fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="wr-l" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"  stop-color="white" stop-opacity="0"/>
+            <stop offset="55%" stop-color="var(--color-accent)" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0.38"/>
+          </linearGradient>
+          <linearGradient id="wr-r" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"  stop-color="var(--color-accent)" stop-opacity="0.38"/>
+            <stop offset="45%" stop-color="var(--color-accent)" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="white" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- Filets -->
+        <line x1="0"   y1="16" x2="175" y2="16" stroke="url(#wr-l)" stroke-width="0.8"/>
+        <line x1="245" y1="16" x2="420" y2="16" stroke="url(#wr-r)" stroke-width="0.8"/>
+        <!-- Deux cercles entrelacés (alliances) -->
+        <circle cx="199" cy="16" r="12" fill="none" stroke="var(--color-accent)" stroke-width="1.1" opacity="0.85"/>
+        <circle cx="221" cy="16" r="12" fill="none" stroke="var(--color-accent)" stroke-width="1.1" opacity="0.85"/>
+        <!-- Points d'intersection -->
+        <circle cx="210" cy="10.6" r="2.5" fill="var(--color-accent)" opacity="0.70"/>
+        <circle cx="210" cy="21.4" r="2.5" fill="var(--color-accent)" opacity="0.70"/>
+      </svg>
+
+      <!-- Noms + Esperluette -->
+      <div class="names">
+        <div class="name">{{PRENOM1}}</div>
+        <div class="ampersand">&amp;</div>
+        <div class="name">{{PRENOM2}}</div>
+      </div>
+
+      <!-- Séparateur avec alliances SVG -->
+      <div class="divider-accent">
+        <div class="divider-rings">
+          <svg width="52" height="24" viewBox="0 0 52 24"
+               fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="14" cy="12" r="9"
+                    fill="none" stroke="var(--color-accent)"
+                    stroke-width="1.2" opacity="0.82"/>
+            <circle cx="28" cy="12" r="9"
+                    fill="none" stroke="var(--color-accent)"
+                    stroke-width="1.2" opacity="0.82"/>
+            <!-- Point de jonction haut -->
+            <circle cx="21" cy="6.8" r="2" fill="var(--color-accent)" opacity="0.68"/>
+            <!-- Point de jonction bas -->
+            <circle cx="21" cy="17.2" r="2" fill="var(--color-accent)" opacity="0.68"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Date -->
+      <div class="date">{{DATE}}</div>
+
+      <!-- Lieu -->
+      <div class="location">{{LIEU}}</div>
+
+      <!-- Message -->
+      {{#if MESSAGE}}
+        <div class="divider-thin"></div>
+        <div class="message">&#171;&nbsp;{{MESSAGE}}&nbsp;&#187;</div>
+      {{/if}}
+
+    </div>
+  </div>
+
+  <!-- ⑥ Filigrane -->
+  {{#if WATERMARK}}
+    <div class="watermark"><span>Aperçu — Éclat</span></div>
+  {{/if}}
+
+</div>
+
+</body>
+</html>

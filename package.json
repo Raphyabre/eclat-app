@@ -9,15 +9,27 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.88.0",
+    "@aws-sdk/client-s3": "^3.1032.0",
+    "@aws-sdk/s3-request-presigner": "^3.1029.0",
+    "@fal-ai/client": "^1.9.5",
+    "@fal-ai/serverless-client": "^0.15.0",
+    "@supabase/supabase-js": "^2.103.3",
+    "aws-sdk": "^1.18.0",
+    "handlebars": "^4.7.9",
     "next": "16.2.3",
+    "puppeteer": "^24.41.0",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "resend": "^6.12.0",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/uuid": "^10.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.3",
     "tailwindcss": "^4",
